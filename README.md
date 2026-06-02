@@ -183,4 +183,4 @@ memory or tie up the server.
 
 ---
 
-Built by **Sebastian Neag** · [neagsebastian.com](https://neagsebastian.com) · [GitHub](https://github.com/sebastianneag06-code) · [LinkedIn](https://linkedin.com/in/neagsebastian)
+Built by **Sebastian Neag** · [neagsebastian.com](https://neagsebastian.com) · [GitHub](https://github.com/neagsebastian) · [LinkedIn](https://linkedin.com/in/neagsebastian)
