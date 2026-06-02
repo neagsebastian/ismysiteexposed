@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Is My Site Exposed?"
+version = "1.0.0"
+id = "artifacts/is-my-site-exposed"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20646
+
+[services.development]
+run = "pnpm --filter @workspace/is-my-site-exposed run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/is-my-site-exposed", "run", "build" ]
+publicDir = "artifacts/is-my-site-exposed/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20646"
+BASE_PATH = "/"

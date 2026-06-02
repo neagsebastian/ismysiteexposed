@@ -1,0 +1,1 @@
+- [Passive scanner SSRF boundary](passive-scanner-ssrf.md) — any server feature fetching a user-controlled URL must block private/internal IPs (incl. after redirects) and bound the body read.

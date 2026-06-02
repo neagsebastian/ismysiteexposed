@@ -1,0 +1,57 @@
+Build a public web app called "Is My Site Exposed?" — a passive security scanner.
+
+CONCEPT
+A user enters a URL and gets an instant visual report on the site's security posture.
+PASSIVE RECON ONLY: just fetch the URL and read public headers, TLS cert info, cookies,
+and DNS records. NEVER do anything intrusive — no port scanning, no exploit testing,
+no payloads. This must stay 100% legal and ethical. Show a short disclaimer in the UI:
+"Passive analysis only. No intrusive testing performed."
+
+STACK
+- Next.js 15 (App Router) + TypeScript + Tailwind CSS
+- Server-side API route (/api/scan) that does all the analysis (avoids CORS)
+- No database — fully stateless, scan on demand
+- Built to deploy on Vercel
+
+CHECKS (implement each as a separate module in lib/checks/)
+1. Security headers — check presence of: Content-Security-Policy, Strict-Transport-Security,
+   X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy.
+   For each: pass/fail + a one-line explanation of why it matters.
+2. TLS/SSL — protocol version, certificate issuer, expiry date, days until expiry.
+3. Cookie flags — for each Set-Cookie, check Secure, HttpOnly, SameSite.
+4. Information disclosure — flag headers that leak versions (Server, X-Powered-By).
+5. DNS / email security — presence of SPF and DMARC records.
+
+SCORING
+- lib/score.ts computes an overall score 0–100 mapped to a letter grade A–F.
+- Weight the checks sensibly (missing HSTS or CSP hurts more than a leaked Server header).
+- Return a per-category breakdown so the UI can show what passed/failed.
+
+UI / DESIGN (this matters — make it look premium)
+- Dark theme, clean and modern, similar polish to a high-end product landing.
+- Big animated circular score gauge at the top (like Lighthouse/PageSpeed), color-coded
+  green/yellow/red.
+- Below it: collapsible sections per check category, each row showing pass/fail with an
+  icon and a short "why this matters" tooltip/expandable note.
+- A URL input with a "Try with example.com" button so anyone can test in one click.
+- Smooth subtle animations when results load.
+- Fully responsive.
+
+CODE STRUCTURE
+isexposed/
+├── app/
+│   ├── page.tsx
+│   ├── api/scan/route.ts
+│   └── components/ (ScoreGauge, CheckSection, CheckRow, UrlInput)
+├── lib/
+│   ├── checks/ (headers.ts, tls.ts, cookies.ts, disclosure.ts, dns.ts)
+│   └── score.ts
+
+BUILD ORDER
+Start with ONLY the security-headers check, wired end to end: URL input → /api/scan →
+results display with the score gauge. Get that working and looking good first. Then add
+the other checks one at a time. Handle errors gracefully (invalid URL, site unreachable,
+timeout) with clear messages.
+
+Include a .gitignore (node, next, .env*) and a clear README with: what it does, a note that
+it's passive-only, the stack, and how to run locally.

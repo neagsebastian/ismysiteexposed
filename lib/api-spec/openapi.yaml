@@ -1,0 +1,159 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification for Is My Site Exposed?
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: scan
+    description: Security scan operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /scan:
+    post:
+      operationId: runScan
+      tags: [scan]
+      summary: Run a passive security scan on a URL
+      description: Fetches the given URL server-side and analyzes its security posture
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScanInput"
+      responses:
+        "200":
+          description: Scan results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScanResult"
+        "400":
+          description: Invalid URL or input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScanError"
+        "422":
+          description: Unreachable or timed-out target
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScanError"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ScanInput:
+      type: object
+      required:
+        - url
+      properties:
+        url:
+          type: string
+          description: The URL to scan (must be http or https)
+
+    ScanError:
+      type: object
+      required:
+        - error
+        - code
+      properties:
+        error:
+          type: string
+        code:
+          type: string
+          enum: [INVALID_URL, UNREACHABLE, TIMEOUT, RATE_LIMITED, UNKNOWN]
+
+    CheckResult:
+      type: object
+      required:
+        - id
+        - label
+        - passed
+        - description
+        - severity
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        passed:
+          type: boolean
+        description:
+          type: string
+        detail:
+          type: ["string", "null"]
+        severity:
+          type: string
+          enum: [critical, high, medium, low, info]
+
+    CategoryResult:
+      type: object
+      required:
+        - id
+        - label
+        - score
+        - maxScore
+        - checks
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        score:
+          type: integer
+        maxScore:
+          type: integer
+        checks:
+          type: array
+          items:
+            $ref: "#/components/schemas/CheckResult"
+
+    ScanResult:
+      type: object
+      required:
+        - url
+        - score
+        - grade
+        - scannedAt
+        - categories
+      properties:
+        url:
+          type: string
+        score:
+          type: integer
+          description: Overall score 0-100
+        grade:
+          type: string
+          enum: [A, B, C, D, F]
+        scannedAt:
+          type: string
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryResult"

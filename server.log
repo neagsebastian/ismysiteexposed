@@ -1,0 +1,12 @@
+[23:07:36.515] [32mINFO[39m (2621): [36mServer listening[39m
+    [35mport[39m: 3001
+[23:07:39.646] [32mINFO[39m (2621): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 1,
+      "method": "POST",
+      "url": "/api/scan"
+    }
+    [35mres[39m: {
+      "statusCode": 200
+    }
+    [35mresponseTime[39m: 323

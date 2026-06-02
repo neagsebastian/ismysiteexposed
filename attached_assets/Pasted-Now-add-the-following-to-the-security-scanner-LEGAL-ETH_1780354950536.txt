@@ -1,0 +1,35 @@
+Now add the following to the security scanner:
+
+LEGAL & ETHICAL COMPLIANCE (important)
+- Add a clear disclaimer, visible near the top and repeated in the footer:
+  "This tool performs PASSIVE analysis only. It reads publicly available information
+  (HTTP response headers, TLS certificate, public DNS records) without any intrusive
+  testing, scanning, or attempts to access private data. Always ensure you have the right
+  to assess any website you analyze."
+- Add a short "How it works / Privacy" section explaining:
+  - The tool does NOT store the URLs that users scan.
+  - No scan data is logged or saved server-side; results are generated on the fly and discarded.
+  - The tool does not set any tracking cookies and uses no third-party analytics.
+- Make sure the app itself is privacy-clean: no third-party trackers, no analytics scripts,
+  no cookies beyond what's strictly necessary (ideally none).
+
+NEW CHECK — GDPR / PRIVACY SIGNALS (passive, best-effort)
+Add a check module lib/checks/gdpr.ts that inspects the fetched page and headers for
+common privacy/GDPR signals, and reports them as informational (not a hard pass/fail,
+since true GDPR compliance can't be verified automatically). Check for:
+  - Presence of a cookie-consent mechanism (look for common banner markers / keywords in HTML).
+  - Whether cookies are set BEFORE any consent (a cookie in the initial response is a red flag).
+  - Presence of a link to a Privacy Policy / "Privacy" / "Cookie Policy" page.
+  - Use of obvious third-party trackers (e.g. google-analytics.com, facebook pixel,
+    doubleclick) detected in the HTML.
+  - Whether the Set-Cookie flags (Secure, SameSite) align with privacy best practices.
+Present these in their own "Privacy & GDPR signals" section, clearly labeled as
+"informational — not a substitute for a legal compliance review."
+
+FOOTER
+Add a clean, minimal footer on every page with:
+  - "Built by Sebastian Neag"
+  - A link to my portfolio: https://neagsebastian.com
+  - A link to my GitHub: https://github.com/sebastianneag06-code
+  - A link to my LinkedIn: https://linkedin.com/in/neagsebastian
+  - The passive-only disclaim
